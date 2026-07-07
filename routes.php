@@ -8,6 +8,10 @@
 require_once __DIR__ . '/app/Controllers/AuthController.php';
 require_once __DIR__ . '/app/Controllers/UsuariosController.php';
 require_once __DIR__ . '/app/Middleware/auth.php';
+require_once __DIR__ . '/app/Controllers/PessoasController.php';
+require_once __DIR__ . '/app/Controllers/TiposAtendimentosController.php';
+require_once __DIR__ . '/app/Controllers/AtendimentosController.php';
+require_once __DIR__ . '/app/Controllers/FrontendController.php';
 
 // Define controller e action por query string.
 // Padrão: controller=auth, action=login (abre o login direto).
@@ -77,6 +81,124 @@ switch ($controller) {
                 break;
         }
         break;
+
+    // ---- CRUD de pessoas atendidas (protegido) ----
+    case 'pessoas':
+        exigirAutenticacao();
+        $pessoasController = new PessoasController();
+
+        switch ($action) {
+            case 'listar':
+                $pessoasController->listar();
+                break;
+
+            case 'buscar':
+            case 'buscarPorId':
+                $pessoasController->buscarPorId();
+                break;
+
+            case 'criar':
+                $pessoasController->criar();
+                break;
+
+            case 'atualizar':
+                $pessoasController->atualizar();
+                break;
+
+            case 'inativar':
+                $pessoasController->inativar();
+                break;
+
+            default:
+                http_response_code(404);
+                echo 'Acao de pessoas nao encontrada.';
+                break;
+        }
+        break;    
+
+    // ---- CRUD de tipos de atendimento (protegido) ----
+    case 'tipos':
+        exigirAutenticacao();
+        $tiposController = new TiposAtendimentosController();
+
+        switch ($action) {
+            case 'listar':
+                $tiposController->listar();
+                break;
+
+            case 'buscar':
+            case 'buscarPorId':
+                $tiposController->buscarPorId();
+                break;
+
+            case 'criar':
+                $tiposController->criar();
+                break;
+
+            case 'atualizar':
+                $tiposController->atualizar();
+                break;
+
+            case 'inativar':
+                $tiposController->inativar();
+                break;
+
+            default:
+                http_response_code(404);
+                echo 'Acao de tipos nao encontrada.';
+                break;
+        }
+        break;    
+
+    // ---- Atendimentos (protegido) ----
+    case 'atendimentos':
+        exigirAutenticacao();
+        $atendimentosController = new AtendimentosController();
+
+        switch ($action) {
+            case 'listar':
+                $atendimentosController->listar();
+                break;
+
+            case 'buscar':
+                $atendimentosController->buscar();
+                break;
+
+            case 'criar':
+                $atendimentosController->criar();
+                break;
+
+            case 'alterarStatus':
+                $atendimentosController->alterarStatus();
+                break;
+
+            default:
+                http_response_code(404);
+                echo 'Acao de atendimentos nao encontrada.';
+                break;
+        }
+        break;    
+
+    case 'frontend':
+        exigirAutenticacao();
+        $frontendController = new FrontendController();
+
+        switch ($action) {
+            case 'pessoas':
+                $frontendController->pessoas();
+                break;
+            case 'tipos':
+                $frontendController->tipos();
+                break;
+            case 'atendimentos':
+                $frontendController->atendimentos();
+                break;
+            default:
+                http_response_code(404);
+                echo 'Pagina nao encontrada.';
+                break;
+        }
+        break;    
 
     // ---- Controller não encontrado ----
     default:
